@@ -14,7 +14,7 @@
 
 3. **Non-Blocking Persistent Context & Memory:**
    - **Short-term & Multi-turn Session State:** Stored durably via ADK `DatabaseSessionService` (SQLite locally, Cloud SQL PostgreSQL in Cloud Run, or `VertexAiSessionService` on Agent Engine).
-   - **Context Bloat Control:** Combines ADK `EventsCompactionConfig` (`LlmEventSummarizer` on `gemini-2.5-flash-lite`), optional ADK `ContextCacheConfig`, and a deterministic `SlidingWindowContextCompactor` token ceiling.
+   - **Context Bloat Control:** Combines ADK `EventsCompactionConfig` (`LlmEventSummarizer` on `gemini-flash-lite-latest`), optional ADK `ContextCacheConfig`, and a deterministic `SlidingWindowContextCompactor` token ceiling.
    - **Long-term Semantic Memory:** `PersistentVectorMemoryService` (SQLite + hashed n-gram cosine similarity vectors locally, or `VertexAiMemoryBankService` on Vertex AI) populated asynchronously via `AsyncMemoryConsolidator` (`asyncio.Queue` + background `asyncio.Task`) triggered in `after_agent_callback`. All text is scrubbed by `PIIRedactor` (Google Cloud DLP or deterministic regex fallback) before storage.
 
 4. **Protocol Interoperability (MCP + A2A):**

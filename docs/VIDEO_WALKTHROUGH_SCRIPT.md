@@ -12,11 +12,11 @@
 ## 0:45 – 1:45 | Architecture & Multi-Agent Orchestration Walkthrough
 *(Open `README.md` Mermaid diagram, then open `delivery_pulse/agent.py` and `delivery_pulse/routing/model_router.py`.)*
 - Show `delivery_pulse/agent.py`:
-  - **Root Coordinator** (`gemini-2.5-flash`) with `PreloadMemoryTool` & `LoadMemoryTool`.
+  - **Root Coordinator** (`gemini-flash-latest`) with `PreloadMemoryTool` & `LoadMemoryTool`.
   - **`SequentialAgent`** (`delivery_health_audit_pipeline`):
-    1. **`ParallelAgent`** (`parallel_data_collector`) running 3 **`gemini-2.5-flash-lite`** collectors concurrently.
+    1. **`ParallelAgent`** (`parallel_data_collector`) running 3 **`gemini-flash-lite-latest`** collectors concurrently.
     2. **`health_rules_auditor`** calling our deterministic `evaluate_engagement_health_rules` (`DG-01`..`DG-08`) and `compute_margin_and_burn_forecast`.
-    3. **`LoopAgent`** (`remediation_refinement_loop`) pairing a **`gemini-2.5-pro`** Remediation Strategist with a **`gemini-2.5-pro`** Governance Critic that only exits via `approve_remediation_plan` once self-eval quality >= 0.85.
+    3. **`LoopAgent`** (`remediation_refinement_loop`) pairing a **`gemini-pro-latest`** Remediation Strategist with a **`gemini-pro-latest`** Governance Critic that only exits via `approve_remediation_plan` once self-eval quality >= 0.85.
     4. **`executive_action_dispatcher`** presenting the executive brief and gating escalations / change orders.
 - Highlight **Strategic Model Routing** (`delivery_pulse/routing/model_router.py`): static role tiers plus dynamic runtime escalation to Pro on `RED` audits.
 

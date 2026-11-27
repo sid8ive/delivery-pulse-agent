@@ -9,9 +9,9 @@ from delivery_pulse.routing.model_router import ModelRouter, ModelTier
 def test_static_role_routing_assigns_expected_tiers() -> None:
     router = ModelRouter(
         Settings(
-            model_fast="gemini-2.5-flash-lite",
-            model_balanced="gemini-2.5-flash",
-            model_reasoning="gemini-2.5-pro",
+            model_fast="gemini-flash-lite-latest",
+            model_balanced="gemini-flash-latest",
+            model_reasoning="gemini-pro-latest",
         )
     )
     assert router.route_for_agent_role("engagement_metadata_collector").tier == ModelTier.FAST

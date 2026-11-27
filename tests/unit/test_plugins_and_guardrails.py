@@ -20,7 +20,7 @@ async def test_policy_guardrail_blocks_prompt_injection() -> None:
     plugin = PolicyGuardrailPlugin(settings=Settings())
     cb_ctx = SimpleNamespace(agent_name="delivery_pulse_coordinator", state={})
     llm_req = LlmRequest(
-        model="gemini-2.5-flash",
+        model="gemini-flash-latest",
         contents=[
             types.Content(
                 role="user",
@@ -63,7 +63,7 @@ async def test_policy_guardrail_routes_model_and_scrubs_output_pii() -> None:
         state=FakeAdkState({"latest_computed_rag": "RED", "active_engagement_id": "ENG-2026-002"}),
     )
     llm_req = LlmRequest(
-        model="gemini-2.5-flash",
+        model="gemini-flash-latest",
         contents=[
             types.Content(
                 role="user",

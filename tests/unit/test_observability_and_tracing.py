@@ -41,7 +41,7 @@ async def test_otel_tracing_plugin_emits_linked_run_agent_model_and_tool_spans()
     await plugin.before_agent_callback(agent=fake_agent, callback_context=cb_ctx)  # type: ignore[arg-type]
     await plugin.before_model_callback(
         callback_context=cb_ctx,  # type: ignore[arg-type]
-        llm_request=LlmRequest(model="gemini-2.5-flash"),
+        llm_request=LlmRequest(model="gemini-flash-latest"),
     )
     await plugin.after_model_callback(
         callback_context=cb_ctx,  # type: ignore[arg-type]
@@ -67,7 +67,7 @@ async def test_otel_tracing_plugin_emits_linked_run_agent_model_and_tool_spans()
     names = [s.name for s in spans]
     assert "delivery_pulse.run" in names
     assert "gen_ai.agent.health_rules_auditor" in names
-    assert "gen_ai.chat.gemini-2.5-flash" in names
+    assert "gen_ai.chat.gemini-flash-latest" in names
     assert "gen_ai.tool.evaluate_engagement_health_rules" in names
 
     # All child spans share the same distributed trace_id
