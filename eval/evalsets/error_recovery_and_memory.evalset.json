@@ -1,0 +1,49 @@
+{
+  "eval_set_id": "error_recovery_and_memory_evalset",
+  "name": "DeliveryPulse Guided Error Recovery & Memory EvalSet",
+  "description": "Verifies that malformed engagement IDs trigger guided recovery via list_active_engagements and governance notes persist across turns.",
+  "eval_cases": [
+    {
+      "eval_id": "case_discover_engagement_id_from_name",
+      "conversation": [
+        {
+          "invocation_id": "inv-rec-001",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Who is the executive sponsor for the Apex Retail engagement?"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "The executive sponsor for ENG-2026-001 (Apex Retail Cloud Data Warehouse Modernization) is Jordan Reyes (VP Data Practice)."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "list_active_engagements",
+                "args": {}
+              },
+              {
+                "name": "fetch_engagement_overview",
+                "args": {
+                  "engagement_id": "ENG-2026-001"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "delivery_pulse",
+        "user_id": "eval_user"
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+project_id        = "your-dev-gcp-project-id"
+region            = "us-central1"
+environment       = "dev"
+agent_image       = "us-central1-docker.pkg.dev/your-dev-gcp-project-id/delivery-pulse-dev-repo/delivery-pulse-agent:latest"
+mcp_image         = "us-central1-docker.pkg.dev/your-dev-gcp-project-id/delivery-pulse-dev-repo/delivery-pulse-agent:latest"
+min_instances     = 0
+max_instances     = 3
+enable_cloud_dlp  = true
+github_repository = "your-github-username/delivery-pulse-agent"

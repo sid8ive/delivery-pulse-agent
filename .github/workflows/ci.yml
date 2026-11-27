@@ -1,0 +1,95 @@
+name: AgentOps CI — Lint, Security, Tests, Golden Evals & IaC
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-tests:
+    name: Lint, Typecheck, Security & Golden Eval Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Ruff lint & format check
+        run: |
+          uv run ruff check delivery_pulse mcp_server tests deployment/agent_engine
+          uv run ruff format --check delivery_pulse mcp_server tests deployment/agent_engine
+
+      - name: Static type checking (mypy)
+        run: uv run mypy delivery_pulse mcp_server
+
+      - name: Static security scan (Bandit)
+        run: uv run bandit -r delivery_pulse mcp_server -ll
+
+      - name: Run unit, integration, and golden regression eval tests
+        run: uv run pytest tests/unit tests/integration tests/eval/test_golden_dataset.py --cov=delivery_pulse --cov-fail-under=75
+
+  secret-scan:
+    name: Secret Hygiene Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  terraform-validate:
+    name: Terraform Format & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Terraform fmt & validate
+        working-directory: deployment/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+
+  docker-build-check:
+    name: Verify Container Image Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: delivery-pulse-agent:ci-check
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

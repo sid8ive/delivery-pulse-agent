@@ -1,0 +1,38 @@
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:1.62
+    ports:
+      - "16686:16686" # Jaeger UI
+      - "4318:4318"   # OTLP HTTP trace receiver
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+
+  psa-mcp-server:
+    build: .
+    command: ["python", "-m", "mcp_server.psa_mcp_server", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8081"]
+    ports:
+      - "8081:8081"
+    environment:
+      - LOG_FORMAT=json
+
+  delivery-pulse-agent:
+    build: .
+    depends_on:
+      - jaeger
+      - psa-mcp-server
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      - OTEL_EXPORTER=otlp
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318/v1/traces
+      - ENABLE_MCP_TOOLSET=true
+      - PSA_MCP_SERVER_URL=http://psa-mcp-server:8081/mcp
+      - SESSION_DB_URL=sqlite+aiosqlite:////app/data/delivery_pulse_sessions.db
+      - MEMORY_DB_PATH=/app/data/delivery_pulse_memory.db
+    volumes:
+      - agent_data:/app/data
+
+volumes:
+  agent_data:

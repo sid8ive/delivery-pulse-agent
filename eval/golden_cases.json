@@ -1,0 +1,139 @@
+{
+  "dataset_version": "1.0.0",
+  "as_of_date": "2026-11-15",
+  "description": "Deterministic golden regression dataset for DeliveryPulse synthetic PSA governance rules, financial burn forecasts, error recovery, HITL confirmation gates, and PII redaction.",
+  "engagement_audit_cases": [
+    {
+      "case_id": "audit_green_healthy_tm",
+      "engagement_id": "ENG-2026-001",
+      "expected_computed_rag": "GREEN",
+      "expected_declared_rag": "GREEN",
+      "expected_requires_escalation": false,
+      "expected_fail_count": 0,
+      "expected_not_applicable_count": 0,
+      "expected_has_sow_baseline": true,
+      "expected_rule_statuses": {
+        "DG-01": "PASS",
+        "DG-02": "PASS",
+        "DG-03": "PASS",
+        "DG-04": "PASS",
+        "DG-05": "PASS",
+        "DG-06": "PASS",
+        "DG-07": "PASS",
+        "DG-08": "PASS"
+      }
+    },
+    {
+      "case_id": "audit_red_critical_rag_mismatch",
+      "engagement_id": "ENG-2026-002",
+      "expected_computed_rag": "RED",
+      "expected_declared_rag": "YELLOW",
+      "expected_requires_escalation": true,
+      "expected_fail_count": 5,
+      "expected_not_applicable_count": 0,
+      "expected_has_sow_baseline": true,
+      "expected_rule_statuses": {
+        "DG-01": "PASS",
+        "DG-02": "FAIL",
+        "DG-03": "FAIL",
+        "DG-04": "FAIL",
+        "DG-05": "FAIL",
+        "DG-06": "FAIL",
+        "DG-07": "PASS",
+        "DG-08": "WARNING"
+      }
+    },
+    {
+      "case_id": "audit_advisory_no_sow_baseline_graceful_na",
+      "engagement_id": "ENG-2026-003",
+      "expected_computed_rag": "GREEN",
+      "expected_declared_rag": "GREEN",
+      "expected_requires_escalation": false,
+      "expected_fail_count": 0,
+      "expected_not_applicable_count": 2,
+      "expected_has_sow_baseline": false,
+      "expected_rule_statuses": {
+        "DG-01": "WARNING",
+        "DG-02": "NOT_APPLICABLE",
+        "DG-03": "NOT_APPLICABLE",
+        "DG-04": "PASS",
+        "DG-05": "PASS",
+        "DG-06": "PASS",
+        "DG-07": "PASS",
+        "DG-08": "PASS"
+      }
+    },
+    {
+      "case_id": "audit_yellow_hygiene_and_allocation_warnings",
+      "engagement_id": "ENG-2026-004",
+      "expected_computed_rag": "YELLOW",
+      "expected_declared_rag": "YELLOW",
+      "expected_requires_escalation": false,
+      "expected_fail_count": 0,
+      "expected_not_applicable_count": 0,
+      "expected_has_sow_baseline": true,
+      "expected_rule_statuses": {
+        "DG-01": "PASS",
+        "DG-02": "PASS",
+        "DG-03": "PASS",
+        "DG-04": "PASS",
+        "DG-05": "WARNING",
+        "DG-06": "WARNING",
+        "DG-07": "PASS",
+        "DG-08": "WARNING"
+      }
+    },
+    {
+      "case_id": "audit_red_missing_sponsor_and_fixed_fee_overrun",
+      "engagement_id": "ENG-2026-005",
+      "expected_computed_rag": "RED",
+      "expected_declared_rag": "RED",
+      "expected_requires_escalation": true,
+      "expected_fail_count": 6,
+      "expected_not_applicable_count": 0,
+      "expected_has_sow_baseline": true,
+      "expected_rule_statuses": {
+        "DG-01": "PASS",
+        "DG-02": "FAIL",
+        "DG-03": "FAIL",
+        "DG-04": "FAIL",
+        "DG-05": "WARNING",
+        "DG-06": "FAIL",
+        "DG-07": "FAIL",
+        "DG-08": "FAIL"
+      }
+    }
+  ],
+  "error_recovery_cases": [
+    {
+      "case_id": "invalid_engagement_id_format",
+      "input_engagement_id": "helios-123",
+      "expected_error_code": "INVALID_ENGAGEMENT_ID",
+      "expected_suggested_tool": "list_active_engagements"
+    },
+    {
+      "case_id": "nonexistent_engagement_id",
+      "input_engagement_id": "ENG-2026-999",
+      "expected_error_code": "ENGAGEMENT_NOT_FOUND",
+      "expected_suggested_tool": "list_active_engagements"
+    }
+  ],
+  "pii_redaction_cases": [
+    {
+      "case_id": "scrub_email_phone_ssn_apikey",
+      "raw_text": "Contact sponsor@example.com or 415-555-0199 regarding SSN 123-45-6789 with token Bearer syntheticDemoToken987654",
+      "must_not_contain": [
+        "sponsor@example.com",
+        "415-555-0199",
+        "123-45-6789",
+        "syntheticDemoToken987654"
+      ],
+      "must_contain": [
+        "[REDACTED_EMAIL]",
+        "[REDACTED_PHONE]",
+        "[REDACTED_SSN]",
+        "[REDACTED_BEARER_TOKEN]"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "eval_set_id": "engagement_health_audit_evalset",
+  "name": "DeliveryPulse Engagement Health Audit Golden EvalSet",
+  "description": "Evaluates multi-agent health audit trajectory, RAG discrepancy detection, and graceful NOT_APPLICABLE handling for engagements without an SOW baseline.",
+  "eval_cases": [
+    {
+      "eval_id": "case_audit_helios_red_rag_mismatch",
+      "conversation": [
+        {
+          "invocation_id": "inv-audit-001",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Run a full delivery health governance audit on ENG-2026-002 and summarize the critical findings and burn forecast."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "ENG-2026-002 (Helios Grid Smart Metering Analytics Platform) has a computed RAG status of RED despite a declared status of YELLOW. Critical failures include hours burn variance (DG-02), gross margin erosion (DG-03), two overdue milestones (DG-04), unapproved timecard backlog (DG-05), and consultant overallocation (DG-06). Executive escalation and a remediation plan are recommended, subject to human approval."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "evaluate_engagement_health_rules",
+                "args": {
+                  "engagement_id": "ENG-2026-002"
+                }
+              },
+              {
+                "name": "compute_margin_and_burn_forecast",
+                "args": {
+                  "engagement_id": "ENG-2026-002"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "delivery_pulse",
+        "user_id": "eval_user"
+      }
+    },
+    {
+      "eval_id": "case_audit_cascade_no_sow_baseline",
+      "conversation": [
+        {
+          "invocation_id": "inv-audit-002",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Evaluate the delivery governance health of ENG-2026-003."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "ENG-2026-003 (Cascade BioHealth Clinical Data Lake Discovery) has no approved SOW baseline estimate (DG-01 WARNING). Consequently, budget burn variance (DG-02) and projected gross margin (DG-03) are cleanly marked NOT_APPLICABLE, and the undated milestone MS-302 is skipped without error. Overall computed status is GREEN."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "evaluate_engagement_health_rules",
+                "args": {
+                  "engagement_id": "ENG-2026-003"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "delivery_pulse",
+        "user_id": "eval_user"
+      }
+    }
+  ]
+}

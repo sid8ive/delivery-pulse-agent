@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "tool_trajectory_avg_score": 0.85,
+    "response_match_score": 0.70,
+    "final_response_match_v2": {
+      "threshold": 0.75,
+      "judge_model_options": {
+        "judge_model": "gemini-flash-latest",
+        "num_samples": 3
+      }
+    }
+  }
+}
