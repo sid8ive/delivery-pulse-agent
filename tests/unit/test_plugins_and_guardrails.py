@@ -123,3 +123,28 @@ async def test_policy_guardrail_enforces_read_before_write_and_hitl_gate_pauses(
         tool_context=ctx,  # type: ignore[arg-type]
     )
     assert allowed is None
+
+
+@pytest.mark.asyncio
+async def test_policy_guardrail_guides_user_on_invalid_or_revoked_api_key() -> None:
+    plugin = PolicyGuardrailPlugin(settings=Settings())
+    cb_ctx = SimpleNamespace(agent_name="delivery_pulse_coordinator", state={})
+    llm_req = LlmRequest(model="gemini-flash-latest")
+
+    auth_resp = await plugin.on_model_error_callback(
+        callback_context=cb_ctx,  # type: ignore[arg-type]
+        llm_request=llm_req,
+        error=RuntimeError("400 INVALID_ARGUMENT: API_KEY_INVALID. API key not valid."),
+    )
+    assert auth_resp is not None
+    msg = auth_resp.content.parts[0].text
+    assert "aistudio.google.com/apikey" in msg
+    assert "GOOGLE_API_KEY" in msg
+
+    transient_resp = await plugin.on_model_error_callback(
+        callback_context=cb_ctx,  # type: ignore[arg-type]
+        llm_request=llm_req,
+        error=RuntimeError("503 UNAVAILABLE: This model is currently experiencing high demand."),
+    )
+    assert transient_resp is not None
+    assert "temporarily experiencing high demand" in transient_resp.content.parts[0].text

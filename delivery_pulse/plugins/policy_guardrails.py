@@ -241,3 +241,85 @@ class PolicyGuardrailPlugin(BasePlugin):
             llm_response.content = types.Content(role=content.role, parts=new_parts)
             return llm_response
         return None
+
+    @override
+    async def on_model_error_callback(
+        self,
+        *,
+        callback_context: CallbackContext,
+        llm_request: LlmRequest,
+        error: Exception,
+    ) -> LlmResponse | None:
+        """Return clear recovery guidance when API keys are missing, revoked, or rate-limited."""
+        err_text = str(error)
+        err_lower = err_text.lower()
+        agent_name = str(getattr(callback_context, "agent_name", "unknown"))
+
+        auth_markers = (
+            "api_key_invalid",
+            "api key not valid",
+            "api_key_service_blocked",
+            "invalid api key",
+            "missing key inputs",
+            "unauthenticated",
+            "permission_denied",
+            "refresherror",
+            "reauthentication is needed",
+            "default credentials were not found",
+            "could not automatically determine credentials",
+        )
+        if any(marker in err_lower for marker in auth_markers) or type(error).__name__ in {
+            "RefreshError",
+            "DefaultCredentialsError",
+        }:
+            logger.warning(
+                "model_authentication_error",
+                agent_name=agent_name,
+                error_type=type(error).__name__,
+            )
+            return LlmResponse(
+                content=types.Content(
+                    role="model",
+                    parts=[
+                        types.Part.from_text(
+                            text=(
+                                "Unable to authenticate with the Gemini API — your API key or "
+                                "Google Cloud credentials are missing, expired, or revoked.\n\n"
+                                "To fix this:\n"
+                                "1. **Google AI Studio API Key:** Create a valid key at "
+                                "https://aistudio.google.com/apikey and set "
+                                "`GOOGLE_GENAI_USE_VERTEXAI=FALSE` and `GOOGLE_API_KEY=<your-key>` "
+                                "in your local gitignored `.env` (or `delivery_pulse/.env`) file.\n"
+                                "2. **Vertex AI (ADC):** Alternatively, run "
+                                "`gcloud auth application-default login` and set "
+                                "`GOOGLE_GENAI_USE_VERTEXAI=TRUE`, `GOOGLE_CLOUD_PROJECT=<your-project>`, "
+                                "and `GOOGLE_CLOUD_LOCATION=us-central1`.\n\n"
+                                "Then restart `adk web` and start a new session."
+                            )
+                        )
+                    ],
+                )
+            )
+
+        if "503" in err_lower or "unavailable" in err_lower or "resource_exhausted" in err_lower:
+            logger.warning(
+                "model_transient_capacity_error",
+                agent_name=agent_name,
+                model=str(getattr(llm_request, "model", "")),
+                error_type=type(error).__name__,
+            )
+            return LlmResponse(
+                content=types.Content(
+                    role="model",
+                    parts=[
+                        types.Part.from_text(
+                            text=(
+                                "The selected Gemini model is temporarily experiencing high demand "
+                                "or quota limits. Please retry your request in a few seconds."
+                            )
+                        )
+                    ],
+                )
+            )
+
+        return None
