@@ -96,6 +96,19 @@ flowchart TD
 
 ---
 
+## Prerequisites
+
+Before running or deploying DeliveryPulse, make sure you have the following ready:
+
+- **Local Python Toolchain:** Python 3.11+, `git`, and [`uv`](https://docs.astral.sh/uv/getting-started/installation/).
+- **Gemini Credentials (choose one):**
+  1. **Google AI Studio API Key (fastest for local testing):** Create a valid API key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey), then create a local gitignored `delivery_pulse/.env` file containing `GOOGLE_GENAI_USE_VERTEXAI=FALSE` and `GOOGLE_API_KEY=<your-key>`. *(If a key is missing, expired, or revoked, `PolicyGuardrailPlugin` returns step-by-step recovery guidance directly in the UI.)*
+  2. **Google Cloud Vertex AI:** A GCP project with the Vertex AI API enabled and active Application Default Credentials (`gcloud auth application-default login`).
+- **Publishing to GitHub (if forking or cloning into your own repo):** Create an empty **Public** root repository at [github.com/new](https://github.com/new) (leave README, `.gitignore`, and License unchecked) and prepare a GitHub Personal Access Token (`repo` + `workflow` scopes) or SSH key for `git push`.
+- **Optional for Full Local Stack & Cloud Deployment:** Docker / Docker Compose (for local Jaeger tracing) and Terraform >= 1.7 (for GCP IaC deployment).
+
+---
+
 ## Quickstart
 
 ### 1. Install Dependencies (`uv`)
